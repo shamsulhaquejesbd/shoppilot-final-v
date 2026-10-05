@@ -273,7 +273,7 @@ const demoStore = {
     { product_id: 'MN-SAO21', product_name: 'Sesa Ayurvedic 100ml 265/-', category_id: 'C0006', brand_id: 'B0007', category_name: 'Sesa', brand_name: 'Sesa Hair Oil', upc: '96', stock: 142464, unit_price: 210.32, cost_price: 210.32, sale_price: 265, mrp_price: 265, status: 'Active', barcode: '8901234021' },
     { product_id: 'MN-SAO23', product_name: 'Sesa Ayurvedic 100ml 280/-', category_id: 'C0006', brand_id: 'B0007', category_name: 'Sesa', brand_name: 'Sesa Hair Oil', upc: '96', stock: 145056, unit_price: 222.22, cost_price: 222.22, sale_price: 280, mrp_price: 280, status: 'Active', barcode: '8901234023' },
     { product_id: 'MN-SAO18', product_name: 'Sesa Ayurvedic 200ml 490/-', category_id: 'C0006', brand_id: 'B0007', category_name: 'Sesa', brand_name: 'Sesa Hair Oil', upc: '48', stock: 13104, unit_price: 388.89, cost_price: 388.89, sale_price: 490, mrp_price: 490, status: 'Active', barcode: '8901234018' },
-    { product_id: 'MN-SAO05', product_name: 'Sesa Ayurvedic 200ml 420/-', category_id: 'C0006', brand_id: 'B0007', category_name: 'Sesa', brand_name: 'Sesa Hair Oil', upc: '48', stock: 21, unit_price: 333.33, cost_price: 333.33, sale_price: 420, mrp_price: 420, status: 'Active', barcode: '8901234005' },
+    { product_id: 'MN-SAO05', product_name: 'Sesa Ayurvedic 200ml 420/-', category_id: 'C0006', brand_id: 'B0007', category_name: 'Sesa', brand_name: 'Sesa Hair Oil', upc: '48', stock: 5280, unit_price: 333.33, cost_price: 333.33, sale_price: 420, mrp_price: 420, status: 'Active', barcode: '8901234005' },
     { product_id: 'HR-VKM03', product_name: 'Kali Mehedi 4gm 15/-', category_id: 'C0007', brand_id: 'B0008', category_name: 'Vasmol', brand_name: 'Kali Mehedi', upc: '1152', stock: 172800, unit_price: 7.5052, cost_price: 7.5052, sale_price: 15, mrp_price: 15, status: 'Active', barcode: '8901234003' },
     { product_id: 'HR-VKK04', product_name: 'Super Vasmol -33 100ml 130/-', category_id: 'C0007', brand_id: 'B0009', category_name: 'Vasmol', brand_name: 'Kesh Kala', upc: '96', stock: 17280, unit_price: 95.24, cost_price: 95.24, sale_price: 130, mrp_price: 130, status: 'Active', barcode: '8901234004' },
     { product_id: 'HR-VKK05', product_name: 'Super Vasmol -33 50ml 75/-', category_id: 'C0007', brand_id: 'B0009', category_name: 'Vasmol', brand_name: 'Kesh Kala', upc: '192', stock: 32640, unit_price: 58.00, cost_price: 58.00, sale_price: 75, mrp_price: 75, status: 'Active', barcode: '8901234005' },
@@ -304,7 +304,9 @@ const demoStore = {
     { product_id: 'MN-SAO18', warehouse_id: 'W002', warehouse_name: 'Begumganj 2', stock: 10992, ctn: 229, batch_no: 'BT-SAO18-2' },
     { product_id: 'MN-SAO18', warehouse_id: 'W003', warehouse_name: 'Begumganj 3', stock: 432, ctn: 9, batch_no: 'BT-SAO18-3' },
     { product_id: 'MN-SAO18', warehouse_id: 'W004', warehouse_name: 'Armanitola', stock: 336, ctn: 7, batch_no: 'BT-SAO18-4' },
-    { product_id: 'MN-SAO05', warehouse_id: 'W001', warehouse_name: 'MouloviBazar', stock: 21, ctn: 0, batch_no: 'BT-SAO05' },
+    { product_id: 'MN-SAO05', warehouse_id: 'W001', warehouse_name: 'MouloviBazar', stock: 960, ctn: 20, batch_no: 'BT-SAO05-1' },
+    { product_id: 'MN-SAO05', warehouse_id: 'W002', warehouse_name: 'Begumganj 2', stock: 2880, ctn: 60, batch_no: 'BT-SAO05-2' },
+    { product_id: 'MN-SAO05', warehouse_id: 'W003', warehouse_name: 'Begumganj 3', stock: 1440, ctn: 30, batch_no: 'BT-SAO05-3' },
     { product_id: 'HR-VKK04', warehouse_id: 'W004', warehouse_name: 'Armanitola', stock: 17280, ctn: 180, batch_no: 'BT-VKK04' },
     { product_id: 'HR-VKK01', warehouse_id: 'W001', warehouse_name: 'MouloviBazar', stock: 1200, ctn: 25, batch_no: 'BT-VKK01-1' },
     { product_id: 'HR-VKK01', warehouse_id: 'W002', warehouse_name: 'Begumganj 2', stock: 1800, ctn: 37, batch_no: 'BT-VKK01-2' },
@@ -335,7 +337,9 @@ const demoStore = {
     { purchase_id: 'PO-2026-03', batch_no: 'BT-20260830-001', product_id: 'P0012', warehouse_id: 'W001', expiry_date: '2028-12-31', sale_price: 191, mrp_price: 230, cost_price: 155, quantity: 12632 },
     { purchase_id: 'PO-2026-04', batch_no: 'BT-20260830-001', product_id: 'P0013', warehouse_id: 'W002', expiry_date: '2028-12-31', sale_price: 220.83, mrp_price: 265, cost_price: 180, quantity: 165600 },
     { purchase_id: 'PO-2026-05', batch_no: 'BT-20260830-001', product_id: 'P0014', warehouse_id: 'W001', expiry_date: '2028-12-31', sale_price: 408, mrp_price: 490, cost_price: 340, quantity: 1344 },
-    { purchase_id: 'PO-2026-06', batch_no: 'BT-20260830-001', product_id: 'P0015', warehouse_id: 'W001', expiry_date: '2028-12-31', sale_price: 350, mrp_price: 420, cost_price: 290, quantity: 21 },
+    { purchase_id: 'PO-2026-06A', batch_no: 'BT-SAO05-1', product_id: 'MN-SAO05', warehouse_id: 'W001', expiry_date: '2028-12-31', sale_price: 350, mrp_price: 420, cost_price: 290, quantity: 960 },
+    { purchase_id: 'PO-2026-06B', batch_no: 'BT-SAO05-2', product_id: 'MN-SAO05', warehouse_id: 'W002', expiry_date: '2028-12-31', sale_price: 350, mrp_price: 420, cost_price: 290, quantity: 2880 },
+    { purchase_id: 'PO-2026-06C', batch_no: 'BT-SAO05-3', product_id: 'MN-SAO05', warehouse_id: 'W003', expiry_date: '2028-12-31', sale_price: 350, mrp_price: 420, cost_price: 290, quantity: 1440 },
     { purchase_id: 'PO-2026-07', batch_no: 'BT-20260830-001', product_id: 'P0016', warehouse_id: 'W001', expiry_date: '2028-12-31', sale_price: 25, mrp_price: 30, cost_price: 20, quantity: 1200 }
   ],
   inventory_ledger: [
@@ -344,7 +348,9 @@ const demoStore = {
     { ledger_id: 'L-2026-03', date: '2026-08-30T00:00:00Z', product_id: 'P0012', warehouse_id: 'W001', batch_no: 'BT-20260830-001', type: 'IN', reference_id: 'OPENING', quantity: 12632 },
     { ledger_id: 'L-2026-04', date: '2026-08-30T00:00:00Z', product_id: 'P0013', warehouse_id: 'W002', batch_no: 'BT-20260830-001', type: 'IN', reference_id: 'OPENING', quantity: 165600 },
     { ledger_id: 'L-2026-05', date: '2026-08-30T00:00:00Z', product_id: 'P0014', warehouse_id: 'W001', batch_no: 'BT-20260830-001', type: 'IN', reference_id: 'OPENING', quantity: 1344 },
-    { ledger_id: 'L-2026-06', date: '2026-08-30T00:00:00Z', product_id: 'P0015', warehouse_id: 'W001', batch_no: 'BT-20260830-001', type: 'IN', reference_id: 'OPENING', quantity: 21 },
+    { ledger_id: 'L-2026-06A', date: '2026-08-30T00:00:00Z', product_id: 'MN-SAO05', warehouse_id: 'W001', batch_no: 'BT-SAO05-1', type: 'IN', reference_id: 'OPENING', quantity: 960 },
+    { ledger_id: 'L-2026-06B', date: '2026-08-30T00:00:00Z', product_id: 'MN-SAO05', warehouse_id: 'W002', batch_no: 'BT-SAO05-2', type: 'IN', reference_id: 'OPENING', quantity: 2880 },
+    { ledger_id: 'L-2026-06C', date: '2026-08-30T00:00:00Z', product_id: 'MN-SAO05', warehouse_id: 'W003', batch_no: 'BT-SAO05-3', type: 'IN', reference_id: 'OPENING', quantity: 1440 },
     { ledger_id: 'L-2026-07', date: '2026-08-30T00:00:00Z', product_id: 'P0016', warehouse_id: 'W001', batch_no: 'BT-20260830-001', type: 'IN', reference_id: 'OPENING', quantity: 1200 }
   ],
   customer_payments: [
@@ -600,6 +606,33 @@ export const BackendService = {
       demoStore.products[existingIdx] = { ...demoStore.products[existingIdx], ...normalizedItem };
     } else {
       demoStore.products.unshift(normalizedItem);
+    }
+
+    if (warehouseId) {
+      if (!demoStore.warehouse_stock) demoStore.warehouse_stock = [];
+      const warehouses = await this.getWarehouses();
+      const whObj = (warehouses || []).find(w => (w.Warehouse_ID || w.warehouse_id) === warehouseId);
+      const whName = whObj ? (whObj.Warehouse_Name || whObj.warehouse_name) : warehouseId;
+      const wsIdx = demoStore.warehouse_stock.findIndex(ws => 
+        (ws.product_id || ws.Product_ID) === prodId && (ws.warehouse_id || ws.Warehouse_ID) === warehouseId
+      );
+      const wsRow = {
+        product_id: prodId,
+        Product_ID: prodId,
+        warehouse_id: warehouseId,
+        Warehouse_ID: warehouseId,
+        warehouse_name: whName,
+        Warehouse_Name: whName,
+        stock: stock,
+        Stock: stock,
+        ctn: Math.floor(stock / (parseInt(upc, 10) || 1)),
+        lastupdated: new Date().toISOString()
+      };
+      if (wsIdx !== -1) {
+        demoStore.warehouse_stock[wsIdx] = wsRow;
+      } else {
+        demoStore.warehouse_stock.push(wsRow);
+      }
     }
 
     return { success: true, id: prodId, product: normalizedItem };
@@ -1564,11 +1597,44 @@ export const BackendService = {
             if (pData) {
               await sb.from('products').update({ stock: (pData.stock || 0) + qty }).eq('product_id', item.id);
             }
+            // Increment / Upsert warehouse stock
+            try {
+              const { data: wsData } = await sb.from('warehouse_stock').select('stock').eq('product_id', item.id).eq('warehouse_id', whId).maybeSingle();
+              if (wsData) {
+                await sb.from('warehouse_stock').update({ stock: (wsData.stock || 0) + qty, lastupdated: now }).eq('product_id', item.id).eq('warehouse_id', whId);
+              } else {
+                const { data: whRow } = await sb.from('warehouses').select('warehouse_name').eq('warehouse_id', whId).maybeSingle();
+                const whName = whRow ? whRow.warehouse_name : whId;
+                await sb.from('warehouse_stock').insert([{
+                  product_id: item.id,
+                  warehouse_id: whId,
+                  warehouse_name: whName,
+                  stock: qty,
+                  lastupdated: now
+                }]);
+              }
+            } catch (wsErr) {
+              console.warn('Could not sync warehouse_stock on purchase:', wsErr);
+            }
           } else {
             demoStore.transactions_purchase.push(normalizeRow(purchaseRow));
             demoStore.inventory_ledger.push(normalizeRow(ledgerRow));
             const prod = demoStore.products.find(p => p.product_id === item.id);
             if (prod) prod.stock = (prod.stock || 0) + qty;
+            if (!demoStore.warehouse_stock) demoStore.warehouse_stock = [];
+            const ws = demoStore.warehouse_stock.find(w => (w.product_id || w.Product_ID) === item.id && (w.warehouse_id || w.Warehouse_ID) === whId);
+            if (ws) {
+              ws.stock = (parseFloat(ws.stock !== undefined ? ws.stock : ws.Stock) || 0) + qty;
+              ws.Stock = ws.stock;
+            } else {
+              demoStore.warehouse_stock.push({
+                product_id: item.id,
+                warehouse_id: whId,
+                stock: qty,
+                Stock: qty,
+                lastupdated: now
+              });
+            }
           }
         }
 
@@ -1601,9 +1667,46 @@ export const BackendService = {
           if (isLive) {
             await sb.from('transactions_purchase').insert([freeRow]);
             await sb.from('inventory_ledger').insert([freeLedger]);
+            const { data: pDataF } = await sb.from('products').select('stock').eq('product_id', item.id).single();
+            if (pDataF) {
+              await sb.from('products').update({ stock: (pDataF.stock || 0) + freeQty }).eq('product_id', item.id);
+            }
+            try {
+              const { data: wsDataF } = await sb.from('warehouse_stock').select('stock').eq('product_id', item.id).eq('warehouse_id', whId).maybeSingle();
+              if (wsDataF) {
+                await sb.from('warehouse_stock').update({ stock: (wsDataF.stock || 0) + freeQty, lastupdated: now }).eq('product_id', item.id).eq('warehouse_id', whId);
+              } else {
+                const { data: whRow } = await sb.from('warehouses').select('warehouse_name').eq('warehouse_id', whId).maybeSingle();
+                const whName = whRow ? whRow.warehouse_name : whId;
+                await sb.from('warehouse_stock').insert([{
+                  product_id: item.id,
+                  warehouse_id: whId,
+                  warehouse_name: whName,
+                  stock: freeQty,
+                  lastupdated: now
+                }]);
+              }
+            } catch (wsErr) {
+              console.warn('Could not sync free warehouse_stock on purchase:', wsErr);
+            }
           } else {
             demoStore.transactions_purchase.push(normalizeRow(freeRow));
             demoStore.inventory_ledger.push(normalizeRow(freeLedger));
+            const prod = demoStore.products.find(p => p.product_id === item.id);
+            if (prod) prod.stock = (prod.stock || 0) + freeQty;
+            const ws = demoStore.warehouse_stock.find(w => (w.product_id || w.Product_ID) === item.id && (w.warehouse_id || w.Warehouse_ID) === whId);
+            if (ws) {
+              ws.stock = (parseFloat(ws.stock !== undefined ? ws.stock : ws.Stock) || 0) + freeQty;
+              ws.Stock = ws.stock;
+            } else {
+              demoStore.warehouse_stock.push({
+                product_id: item.id,
+                warehouse_id: whId,
+                stock: freeQty,
+                Stock: freeQty,
+                lastupdated: now
+              });
+            }
           }
         }
       }
@@ -1757,6 +1860,86 @@ export const BackendService = {
     }
   },
 
+  async adjustProductWarehouseStock(productId, whStockUpdates, reason = 'Inventory Count Adjustment') {
+    try {
+      const pid = String(productId || '').trim();
+      const warehouses = await this.getWarehouses();
+      const products = await this.getData('Products');
+      const prod = products.find(p => (p.Product_ID || p.product_id) === pid || (pid === 'P0015' && (p.Product_ID || p.product_id) === 'MN-SAO05') || (pid === 'MN-SAO05' && (p.Product_ID || p.product_id) === 'P0015'));
+      const realPid = prod ? (prod.Product_ID || prod.product_id) : pid;
+      const upc = prod ? (parseInt(prod.UPC || prod.upc) || 1) : 1;
+
+      let newTotalStock = 0;
+
+      for (const [wId, qtyVal] of Object.entries(whStockUpdates)) {
+        const targetQty = Math.max(0, parseFloat(qtyVal) || 0);
+        newTotalStock += targetQty;
+
+        // Update demoStore.warehouse_stock
+        let ws = demoStore.warehouse_stock.find(item => 
+          ((item.product_id || item.Product_ID) === realPid || (realPid === 'MN-SAO05' && (item.product_id || item.Product_ID) === 'P0015') || (realPid === 'P0015' && (item.product_id || item.Product_ID) === 'MN-SAO05')) &&
+          (item.warehouse_id || item.Warehouse_ID) === wId
+        );
+
+        const wObj = warehouses.find(w => (w.Warehouse_ID || w.warehouse_id) === wId);
+        const wName = wObj ? (wObj.Warehouse_Name || wObj.warehouse_name) : wId;
+
+        if (ws) {
+          ws.stock = targetQty;
+          ws.Stock = targetQty;
+          ws.ctn = Math.floor(targetQty / upc);
+        } else {
+          demoStore.warehouse_stock.push({
+            product_id: realPid,
+            warehouse_id: wId,
+            warehouse_name: wName,
+            stock: targetQty,
+            Stock: targetQty,
+            ctn: Math.floor(targetQty / upc),
+            batch_no: `BT-${realPid}-${wId}`
+          });
+        }
+
+        // If live supabase is active, upsert to warehouse_stock table
+        if (this.isLiveSupabase() && getSupabase()) {
+          try {
+            await getSupabase().from('warehouse_stock').upsert({
+              product_id: realPid,
+              warehouse_id: wId,
+              warehouse_name: wName,
+              stock: targetQty
+            });
+          } catch (e) {
+            console.warn('Supabase warehouse_stock upsert error:', e);
+          }
+        }
+      }
+
+      // Update product total stock
+      if (prod) {
+        prod.stock = newTotalStock;
+        prod.Stock = newTotalStock;
+      }
+      const prodInDemo = demoStore.products.find(p => (p.Product_ID || p.product_id) === realPid || (realPid === 'MN-SAO05' && (p.Product_ID || p.product_id) === 'P0015'));
+      if (prodInDemo) {
+        prodInDemo.stock = newTotalStock;
+        prodInDemo.Stock = newTotalStock;
+      }
+
+      if (this.isLiveSupabase() && getSupabase()) {
+        try {
+          await getSupabase().from('products').update({ stock: newTotalStock }).eq('product_id', realPid);
+        } catch (e) {
+          console.warn('Supabase product stock update error:', e);
+        }
+      }
+
+      return { success: true, productId: realPid, totalStock: newTotalStock, message: 'Stock updated successfully.' };
+    } catch (e) {
+      return { success: false, error: e.message };
+    }
+  },
+
   // 8b. Inventory Matrix across all warehouses
   async getInventoryMatrix() {
     try {
@@ -1803,22 +1986,48 @@ export const BackendService = {
         const whValues = {};
         let totalCalculatedStock = 0;
 
+        const altPId = pId === 'MN-SAO05' ? 'P0015' : (pId === 'P0015' ? 'MN-SAO05' : '');
+
+        // Determine if this product has ANY explicit stock recorded in warehouse_stock or ledger
+        let hasExplicitWhStock = false;
+        warehouses.forEach(w => {
+          const wId = String(w.Warehouse_ID || w.warehouse_id || '').trim();
+          const key = `${pId}|${wId}`;
+          const altKey = altPId ? `${altPId}|${wId}` : '';
+          if ((wsMap[key] !== undefined && wsMap[key] > 0) ||
+              (altKey && wsMap[altKey] !== undefined && wsMap[altKey] > 0) ||
+              (ledgerNet[key] !== undefined && ledgerNet[key] > 0) ||
+              (altKey && ledgerNet[altKey] !== undefined && ledgerNet[altKey] > 0)) {
+            hasExplicitWhStock = true;
+          }
+        });
+
         warehouses.forEach((w, wIdx) => {
           const wId = String(w.Warehouse_ID || w.warehouse_id || '').trim();
           const key = `${pId}|${wId}`;
+          const altKey = altPId ? `${altPId}|${wId}` : '';
           let stock = 0;
 
           if (wsMap[key] !== undefined) {
             stock = wsMap[key];
+          } else if (altKey && wsMap[altKey] !== undefined) {
+            stock = wsMap[altKey];
           } else if (ledgerNet[key] !== undefined) {
             stock = Math.max(0, ledgerNet[key]);
-          } else {
-            const defaultWh = String(p.Warehouse_ID || p.warehouse_id || 'W001').trim();
-            if (wId === defaultWh || (!p.Warehouse_ID && wIdx === 0)) {
+          } else if (altKey && ledgerNet[altKey] !== undefined) {
+            stock = Math.max(0, ledgerNet[altKey]);
+          } else if (!hasExplicitWhStock) {
+            // ONLY fallback to direct p.Stock if this product has NO records in warehouse_stock across ANY warehouse!
+            const defaultWh = String(p.Warehouse_ID || p.warehouse_id || '').trim();
+            if (defaultWh) {
+              stock = (wId === defaultWh) ? (parseFloat(p.Stock !== undefined ? p.Stock : p.stock) || 0) : 0;
+            } else if (wIdx === 0) {
               stock = parseFloat(p.Stock !== undefined ? p.Stock : p.stock) || 0;
             } else {
               stock = 0;
             }
+          } else {
+            stock = 0;
           }
 
           whValues[wId] = stock;
@@ -3523,6 +3732,22 @@ export const BackendService = {
     const products = await this.getData('Products');
     const rawWarehouses = await this.getWarehouses();
     const whStock = await this.getData('Warehouse_Stock');
+    const ledger = await this.getData('Inventory_Ledger');
+
+    // Build ledger movements from Inventory_Ledger
+    const ledgerNet = {};
+    (ledger || []).forEach(l => {
+      const pId = String(l.Product_ID || l.product_id || '').trim();
+      const wId = String(l.Warehouse_ID || l.warehouse_id || '').trim();
+      const type = String(l.Type || l.type || '').trim().toUpperCase();
+      const qty = parseFloat(l.Quantity || l.quantity) || 0;
+      if (pId && wId) {
+        const key = `${pId}|${wId}`;
+        if (!ledgerNet[key]) ledgerNet[key] = 0;
+        if (type === 'IN') ledgerNet[key] += qty;
+        else if (type === 'OUT') ledgerNet[key] -= qty;
+      }
+    });
 
     const activeWarehouses = (rawWarehouses || []).filter(w => {
       const st = String(w.Status || w.status || 'Active').toLowerCase();
@@ -3560,12 +3785,28 @@ export const BackendService = {
           const wsWId = String(ws.Warehouse_ID || ws.warehouse_id || '').trim();
           const wsWName = String(ws.Warehouse_Name || ws.warehouse_name || '').trim().toLowerCase();
 
-          if (wsPId === code) {
+          const isMatch = wsPId === code ||
+            (code === 'MN-SAO05' && wsPId === 'P0015') ||
+            (code === 'P0015' && wsPId === 'MN-SAO05') ||
+            (p.Barcode && ws.barcode && String(p.Barcode).trim() === String(ws.barcode).trim());
+
+          if (isMatch) {
             if (wsWId === w.id || (w.name && wsWName === w.name.toLowerCase())) {
               qty += parseFloat(ws.Stock !== undefined ? ws.Stock : (ws.stock !== undefined ? ws.stock : ws.Quantity || ws.quantity || 0)) || 0;
             }
           }
         });
+
+        // If warehouse stock table had 0 or no row, check ledger movements
+        if (qty === 0) {
+          const lKey = `${code}|${w.id}`;
+          const altLKey = (code === 'MN-SAO05') ? `P0015|${w.id}` : ((code === 'P0015') ? `MN-SAO05|${w.id}` : '');
+          if (ledgerNet[lKey] !== undefined && ledgerNet[lKey] > 0) {
+            qty = ledgerNet[lKey];
+          } else if (altLKey && ledgerNet[altLKey] !== undefined && ledgerNet[altLKey] > 0) {
+            qty = ledgerNet[altLKey];
+          }
+        }
 
         whStockMap[w.id] = qty;
         whStockMap[w.name] = qty;

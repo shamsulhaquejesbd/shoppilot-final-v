@@ -410,7 +410,7 @@ INSERT INTO products (product_id, product_name, category_id, brand_id, upc, stoc
     ('P0012', 'Sesa Ayurvedic 100ml 230/-', 'C0001', 'B0004', '96', 12632, 10, 155, 191.67, 230, 'Active'),
     ('P0013', 'Sesa Ayurvedic 100ml 265/-', 'C0001', 'B0004', '96', 165600, 10, 180, 220.83, 265, 'Active'),
     ('P0014', 'Sesa Ayurvedic 200ml 490/-', 'C0001', 'B0004', '48', 1344, 10, 340, 408, 490, 'Active'),
-    ('P0015', 'Sesa Ayurvedic 200ml 420/-', 'C0001', 'B0004', '48', 21, 10, 290, 350, 420, 'Active'),
+    ('P0015', 'Sesa Ayurvedic 200ml 420/-', 'C0001', 'B0004', '48', 5280, 10, 290, 350, 420, 'Active'),
     ('P0016', 'Vasmol Henna Cream Hair Colour Black (12+12)ml 30/-', 'C0001', 'B0001', '192', 1200, 10, 20, 24, 30, 'Active'),
     ('P0001', 'Super Vasmol 33 Kesh Kala 100ml', 'C0001', 'B0001', '24', 120, 10, 65, 80, 85, 'Active'),
     ('P0002', 'Dettol Antiseptic Liquid 100ml', 'C0002', 'B0002', '12', 60, 10, 110, 130, 135, 'Active')
@@ -425,7 +425,9 @@ INSERT INTO warehouse_stock (product_id, warehouse_id, warehouse_name, stock) VA
     ('P0013', 'W002', 'Begumganj 2', 165600),
     ('P0013', 'W001', 'MouloviBazar', 9600),
     ('P0014', 'W001', 'MouloviBazar', 1344),
-    ('P0015', 'W001', 'MouloviBazar', 21),
+    ('P0015', 'W001', 'MouloviBazar', 960),
+    ('P0015', 'W002', 'Begumganj 2', 2880),
+    ('P0015', 'W003', 'Begumganj 3', 1440),
     ('P0016', 'W001', 'MouloviBazar', 1200),
     ('P0001', 'W001', 'MouloviBazar', 80),
     ('P0002', 'W001', 'MouloviBazar', 60)

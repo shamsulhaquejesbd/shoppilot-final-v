@@ -4654,10 +4654,15 @@ window.renderInventoryMatrixTable = function() {
                 ${renderStockCtnPcsCell(totalStock, upc, true)}
             </td>
             <td style="text-align:center; vertical-align:middle;"><span class="badge ${totalStock <= 10 ? 'badge-low' : 'badge-ok'}">${totalStock <= 10 ? 'Low' : 'In Stock'}</span></td>
-            <td style="text-align:center; vertical-align:middle;">
-                <button type="button" class="btn btn-sm btn-outline-primary" onclick="quickTransferForProduct('${p.Product_ID}', '${escapeHtml(p.Product_Name.replace(/'/g, "\\'"))}')" style="padding: 4px 10px; font-size: 0.75rem; border-radius: 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px;">
-                    <i class="fas fa-exchange-alt"></i> Transfer
-                </button>
+            <td style="text-align:center; vertical-align:middle; white-space: nowrap;">
+                <div style="display: inline-flex; gap: 4px; justify-content: center;">
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="quickTransferForProduct('${p.Product_ID}', '${escapeHtml(p.Product_Name.replace(/'/g, "\\'"))}')" style="padding: 4px 8px; font-size: 0.75rem; border-radius: 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;" title="Transfer between warehouses">
+                        <i class="fas fa-exchange-alt"></i> Transfer
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" onclick="openStockAdjustModal('${p.Product_ID}')" style="padding: 4px 8px; font-size: 0.75rem; border-radius: 6px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;" title="Adjust warehouse stock">
+                        <i class="fas fa-sliders-h"></i> Adjust
+                    </button>
+                </div>
             </td>
         </tr>`;
     }).join('');
@@ -4969,6 +4974,107 @@ window.executeTransfer = function() {
             showAlertModal("Error", (err && err.message) ? err.message : "Stock transfer failed.");
         })
         .processStockTransfer(payload);
+};
+
+/* ========================================================
+   WAREHOUSE STOCK ADJUSTMENT MODAL
+   ======================================================== */
+window.openStockAdjustModal = function(productId) {
+    const p = (inventoryMatrixData || []).find(item => item.Product_ID === productId || (productId === 'P0015' && item.Product_ID === 'MN-SAO05') || (productId === 'MN-SAO05' && item.Product_ID === 'P0015'));
+    if (!p) return;
+
+    const modal = document.getElementById('stockAdjustModal');
+    if (!modal) return;
+
+    const titleEl = document.getElementById('stockAdjustTitle');
+    const metaEl = document.getElementById('stockAdjustMeta');
+    const gridEl = document.getElementById('stockAdjustGrid');
+    const idInp = document.getElementById('stockAdjustProductId');
+
+    if (idInp) idInp.value = p.Product_ID;
+    if (titleEl) titleEl.textContent = `Adjust Stock: ${p.Product_Name}`;
+    const upc = parseInt(p.UPC || p.upc) || 1;
+    if (metaEl) {
+        metaEl.innerHTML = `<span class="badge badge-ok">${escapeHtml(p.Product_ID)}</span> <span style="color:#e2e8f0; font-size:0.85rem; margin-left:6px;">1 CTN = ${upc} pcs</span>`;
+    }
+
+    if (gridEl) {
+        gridEl.innerHTML = (inventoryWarehouses || []).map(w => {
+            const wId = w.Warehouse_ID || w.warehouse_id;
+            const wName = w.Warehouse_Name || w.warehouse_name;
+            const curPcs = (p.Warehouse_Stock && p.Warehouse_Stock[wId] !== undefined) ? p.Warehouse_Stock[wId] : 0;
+            const curCtn = Math.floor(curPcs / upc);
+
+            return `
+            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <strong style="color: #1e293b; font-size: 0.9rem;"><i class="fas fa-warehouse" style="color: #4361ee; margin-right: 6px;"></i> ${escapeHtml(wName)}</strong>
+                    <span style="font-size: 0.78rem; color: #64748b;">Current: <b>${curCtn} CTN</b> (${curPcs} pcs)</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div>
+                        <label style="font-size: 0.75rem; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Cartons (CTN)</label>
+                        <input type="number" id="adj_ctn_${wId}" min="0" value="${curCtn}" class="form-control" style="height: 36px; font-weight: 700;" oninput="onAdjCtnChange('${wId}', ${upc})">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.75rem; font-weight: 700; color: #475569; display: block; margin-bottom: 3px;">Total Pieces (PCS)</label>
+                        <input type="number" id="adj_pcs_${wId}" min="0" value="${curPcs}" class="form-control" style="height: 36px; font-weight: 700;" oninput="onAdjPcsChange('${wId}', ${upc})">
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    modal.style.display = 'flex';
+};
+
+window.onAdjCtnChange = function(wId, upc) {
+    const ctnVal = parseFloat(document.getElementById(`adj_ctn_${wId}`)?.value) || 0;
+    const pcsInp = document.getElementById(`adj_pcs_${wId}`);
+    if (pcsInp) pcsInp.value = Math.round(ctnVal * upc);
+};
+
+window.onAdjPcsChange = function(wId, upc) {
+    const pcsVal = parseFloat(document.getElementById(`adj_pcs_${wId}`)?.value) || 0;
+    const ctnInp = document.getElementById(`adj_ctn_${wId}`);
+    if (ctnInp) ctnInp.value = Math.floor(pcsVal / upc);
+};
+
+window.executeStockAdjust = function() {
+    const productId = document.getElementById('stockAdjustProductId')?.value;
+    if (!productId) return;
+
+    const updates = {};
+    (inventoryWarehouses || []).forEach(w => {
+        const wId = w.Warehouse_ID || w.warehouse_id;
+        const pcs = parseFloat(document.getElementById(`adj_pcs_${wId}`)?.value) || 0;
+        updates[wId] = pcs;
+    });
+
+    const btn = document.getElementById('btnSaveStockAdjust');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+    }
+
+    google.script.run
+        .withSuccessHandler(res => {
+            if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+            if (res && res.success) {
+                closeModal('stockAdjustModal');
+                showAlertModal("Stock Updated", "Warehouse stock updated successfully.");
+                if (typeof loadInventoryData === 'function') loadInventoryData();
+                if (typeof loadProducts === 'function') loadProducts();
+            } else {
+                showAlertModal("Error", (res && res.error) || "Failed to update stock.");
+            }
+        })
+        .withFailureHandler(err => {
+            if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+            showAlertModal("Error", (err && err.message) || "Failed to update stock.");
+        })
+        .adjustProductWarehouseStock(productId, updates);
 };
 
 // IN-PAGE TRANSFER FORM LOGIC (FOR THE TRANSFERS TAB)

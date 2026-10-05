@@ -1925,6 +1925,34 @@
         </div>
     </div>
 
+    <!-- Stock Adjust Modal -->
+    <div id="stockAdjustModal" class="modal">
+        <div class="modal-content" style="max-width: 520px; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);">
+            <div class="modal-header" style="background: #4361ee; color: white; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 id="stockAdjustTitle" style="margin: 0; font-size: 1.15rem; font-weight: 700; color: white; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-sliders-h"></i> Adjust Warehouse Stock
+                    </h3>
+                    <div id="stockAdjustMeta" style="margin-top: 4px;"></div>
+                </div>
+                <button type="button" class="btn-close" onclick="closeModal('stockAdjustModal')" style="color: white; font-size: 1.5rem; line-height: 1; border: none; background: none; cursor: pointer;">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 20px; max-height: calc(85vh - 120px); overflow-y: auto;">
+                <input type="hidden" id="stockAdjustProductId">
+                <p style="font-size: 0.82rem; color: #64748b; margin-top: 0; margin-bottom: 14px;">
+                    Enter the counted cartons or pieces for each warehouse location. Changing either field automatically synchronizes the other based on the product pack size.
+                </p>
+                <div id="stockAdjustGrid"></div>
+            </div>
+            <div class="modal-footer" style="padding: 14px 22px; display: flex; justify-content: flex-end; gap: 10px; background: #f8fafc; border-top: 1px solid #e2e8f0;">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('stockAdjustModal')" style="padding: 9px 18px; border-radius: 8px;">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btnSaveStockAdjust" onclick="executeStockAdjust()" style="padding: 9px 22px; font-weight: 700; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; background: #4361ee;">
+                    <i class="fas fa-save"></i> Save Stock Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Customer Modal (Add & Edit) -->
     <div id="customerModal" class="modal">
         <div class="modal-content" style="max-width: 480px; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">

@@ -692,7 +692,7 @@ window.seedSupabaseDemoData = async function() {
       { product_id: 'P0012', product_name: 'Sesa Ayurvedic 100ml 230/-', category_id: 'C0001', brand_id: 'B0004', upc: '96', stock: 12632, unit_price: 155, sale_price: 191.67, mrp_price: 230, status: 'Active' },
       { product_id: 'P0013', product_name: 'Sesa Ayurvedic 100ml 265/-', category_id: 'C0001', brand_id: 'B0004', upc: '96', stock: 165600, unit_price: 180, sale_price: 220.83, mrp_price: 265, status: 'Active' },
       { product_id: 'P0014', product_name: 'Sesa Ayurvedic 200ml 490/-', category_id: 'C0001', brand_id: 'B0004', upc: '48', stock: 1344, unit_price: 340, sale_price: 408, mrp_price: 490, status: 'Active' },
-      { product_id: 'P0015', product_name: 'Sesa Ayurvedic 200ml 420/-', category_id: 'C0001', brand_id: 'B0004', upc: '48', stock: 21, unit_price: 290, sale_price: 350, mrp_price: 420, status: 'Active' },
+      { product_id: 'P0015', product_name: 'Sesa Ayurvedic 200ml 420/-', category_id: 'C0001', brand_id: 'B0004', upc: '48', stock: 5280, unit_price: 290, sale_price: 350, mrp_price: 420, status: 'Active' },
       { product_id: 'P0016', product_name: 'Vasmol Henna Cream Hair Colour Black (12+12)ml 30/-', category_id: 'C0001', brand_id: 'B0001', upc: '192', stock: 1200, unit_price: 20, sale_price: 24, mrp_price: 30, status: 'Active' },
       { product_id: 'P0001', product_name: 'Super Vasmol 33 Kesh Kala 100ml', category_id: 'C0001', brand_id: 'B0001', upc: '24', stock: 120, unit_price: 65, sale_price: 80, mrp_price: 85, status: 'Active' },
       { product_id: 'P0002', product_name: 'Dettol Antiseptic Liquid 100ml', category_id: 'C0002', brand_id: 'B0002', upc: '12', stock: 60, unit_price: 110, sale_price: 130, mrp_price: 135, status: 'Active' }
@@ -707,7 +707,9 @@ window.seedSupabaseDemoData = async function() {
       { product_id: 'P0013', warehouse_id: 'W002', warehouse_name: 'Begumganj 2', stock: 165600 },
       { product_id: 'P0013', warehouse_id: 'W001', warehouse_name: 'MouloviBazar', stock: 9600 },
       { product_id: 'P0014', warehouse_id: 'W001', warehouse_name: 'MouloviBazar', stock: 1344 },
-      { product_id: 'P0015', warehouse_id: 'W001', warehouse_name: 'MouloviBazar', stock: 21 },
+      { product_id: 'P0015', warehouse_id: 'W001', warehouse_name: 'MouloviBazar', stock: 960 },
+      { product_id: 'P0015', warehouse_id: 'W002', warehouse_name: 'Begumganj 2', stock: 2880 },
+      { product_id: 'P0015', warehouse_id: 'W003', warehouse_name: 'Begumganj 3', stock: 1440 },
       { product_id: 'P0016', warehouse_id: 'W001', warehouse_name: 'MouloviBazar', stock: 1200 },
       { product_id: 'P0001', warehouse_id: 'W001', warehouse_name: 'MouloviBazar', stock: 80 },
       { product_id: 'P0002', warehouse_id: 'W001', warehouse_name: 'MouloviBazar', stock: 60 }
