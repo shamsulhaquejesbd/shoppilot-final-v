@@ -3,7 +3,8 @@
  * Connects Supabase Service with the Frontend
  */
 import { initGoogleScriptRunBridge, BackendService } from './supabaseService.js';
-import { getSupabaseCredentials, saveSupabaseCredentials, getSupabase } from './supabaseClient.js';
+import { getSupabaseCredentials, saveSupabaseCredentials, getSupabase, reinitializeSupabase } from './supabaseClient.js';
+import { createClient } from '@supabase/supabase-js';
 import './dataManagement.js';
 import './quickSaleScanner.js';
 import { initI18n, toggleAppLanguage, setAppLanguage, getAppLanguage } from './i18n.js';
@@ -339,26 +340,29 @@ window.openSupabaseConfigModalInternal = function() {
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
               <div>
                 <label style="font-size:0.72rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">PROJECT ID</label>
-                <input type="text" id="cfg_sb_project_id" class="form-control" value="tkrttsmspgvcryfjejej" readonly style="font-size:0.85rem; font-weight:700; background:#ffffff; color:#0f172a; height:38px;">
+                <input type="text" id="cfg_sb_project_id" class="form-control" placeholder="e.g. tkrttsmspgvcryfjejej" oninput="onSupabaseProjectIdInput(this.value)" style="font-size:0.85rem; font-weight:700; background:#ffffff; color:#0f172a; height:38px;">
               </div>
               <div>
-                <label style="font-size:0.72rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">PROJECT URL</label>
-                <input type="text" id="cfg_sb_url" class="form-control" placeholder="https://your-project.supabase.co" style="font-size:0.85rem; background:#ffffff; height:38px;">
+                <label style="font-size:0.72rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">PROJECT URL (SUPABASE_URL)</label>
+                <input type="text" id="cfg_sb_url" class="form-control" placeholder="https://your-project.supabase.co" oninput="onSupabaseUrlInput(this.value)" style="font-size:0.85rem; background:#ffffff; height:38px;">
               </div>
             </div>
 
             <div>
-              <label style="font-size:0.72rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">PUBLISHABLE API KEY (ANON)</label>
+              <label style="font-size:0.72rem; font-weight:700; color:#64748b; display:block; margin-bottom:4px;">PUBLISHABLE API KEY (ANON / PUBLIC KEY)</label>
               <div style="display:flex; gap:8px;">
-                <input type="password" id="cfg_sb_key" class="form-control" placeholder="sb_publishable_..." style="font-size:0.82rem; font-family:monospace; background:#ffffff; height:38px;">
+                <input type="password" id="cfg_sb_key" class="form-control" placeholder="sb_publishable_... or eyJ..." style="font-size:0.82rem; font-family:monospace; background:#ffffff; height:38px;">
                 <button type="button" class="btn btn-secondary" onclick="toggleSupabaseKeyVisibility()" style="height:38px; padding:0 12px;" title="Show/Hide Key">
                   <i id="cfg_sb_key_eye" class="far fa-eye"></i>
                 </button>
-                <button type="button" class="btn btn-primary" onclick="saveSupabaseConfigModal()" style="height:38px; padding:0 16px; font-weight:700; background:#3b82f6; white-space:nowrap;">
-                  <i class="fas fa-check"></i> Update
+                <button type="button" id="btnConnectSupabase" class="btn btn-primary" onclick="saveSupabaseConfigModal()" style="height:38px; padding:0 16px; font-weight:700; background:#3b82f6; white-space:nowrap;">
+                  <i class="fas fa-check"></i> Connect Database
                 </button>
               </div>
             </div>
+
+            <!-- Dynamic Live Feedback Box -->
+            <div id="cfg_conn_feedback" style="display:none; margin-top:12px;"></div>
           </div>
 
           <!-- Step-by-Step Database Setup Banner -->
@@ -377,7 +381,7 @@ window.openSupabaseConfigModalInternal = function() {
               <button type="button" id="btnCopySql" class="btn btn-primary" onclick="copySupabaseSql()" style="background:#10b981; border-color:#059669; font-weight:700; font-size:0.82rem; height:36px; padding:0 14px; box-shadow:0 2px 6px rgba(16,185,129,0.3);">
                 <i class="fas fa-copy"></i> Copy Complete SQL Schema
               </button>
-              <a href="https://supabase.com/dashboard/project/tkrttsmspgvcryfjejej/sql/new" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-weight:700; font-size:0.82rem; height:36px; padding:0 14px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #93c5fd; color:#1d4ed8;">
+              <a id="cfg_btn_open_sql" href="https://supabase.com/dashboard/project/mthixwvweauvufcijeyt/sql/new" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="font-weight:700; font-size:0.82rem; height:36px; padding:0 14px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #93c5fd; color:#1d4ed8;">
                 <i class="fas fa-external-link-alt"></i> Open Supabase SQL Editor
               </a>
               <button type="button" class="btn btn-secondary" onclick="toggleSupabaseSqlView()" style="font-weight:600; font-size:0.82rem; height:36px; padding:0 12px; background:#ffffff; border:1px solid #cbd5e1;">
@@ -430,7 +434,12 @@ window.openSupabaseConfigModalInternal = function() {
 
         <!-- Footer -->
         <div style="background:#f8fafc; border-top:1px solid #e2e8f0; padding:14px 24px; display:flex; justify-content:space-between; align-items:center;">
-          <button type="button" class="btn btn-secondary" onclick="closeModal('supabaseConfigModal')">Close</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('supabaseConfigModal')">Close</button>
+            <button type="button" class="btn btn-outline-danger" onclick="resetSupabaseConfigModal()" style="font-size:0.8rem; font-weight:600; padding:6px 12px; border:1px solid #fca5a5; color:#dc2626; background:#fff; border-radius:6px;" title="Reset connection to default database">
+              <i class="fas fa-undo"></i> Reset Default
+            </button>
+          </div>
           <button type="button" class="btn btn-primary" onclick="testSupabaseTables()" style="background:#0f172a; font-weight:700;">
             <i class="fas fa-check-circle"></i> Check Live Connection
           </button>
@@ -444,9 +453,17 @@ window.openSupabaseConfigModalInternal = function() {
   // Populate credentials
   const creds = getSupabaseCredentials();
   const urlInp = document.getElementById('cfg_sb_url');
-  if (urlInp) urlInp.value = creds.url || 'https://tkrttsmspgvcryfjejej.supabase.co';
+  if (urlInp) urlInp.value = creds.url || 'https://mthixwvweauvufcijeyt.supabase.co';
   const keyInp = document.getElementById('cfg_sb_key');
-  if (keyInp) keyInp.value = creds.key || 'sb_publishable_vW3njY0ETCekPpP2yKsAlw_2DnJV3pC';
+  if (keyInp) keyInp.value = creds.key || 'sb_publishable_CuchA2ycs_qef43r066CjA_nxq4aK0o';
+  const projInp = document.getElementById('cfg_sb_project_id');
+  if (projInp) {
+    projInp.value = creds.projectId || 'mthixwvweauvufcijeyt';
+  }
+  const btnSql = document.getElementById('cfg_btn_open_sql');
+  if (btnSql) {
+    btnSql.href = `https://supabase.com/dashboard/project/${creds.projectId || 'mthixwvweauvufcijeyt'}/sql/new`;
+  }
 
   // Populate SQL textarea
   const sqlArea = document.getElementById('cfg_sql_textarea');
@@ -565,14 +582,29 @@ function fallbackCopy(text) {
 }
 
 // Test and verify all Supabase tables live
-window.testSupabaseTables = async function() {
+window.testSupabaseTables = async function(targetSb = null) {
   const container = document.getElementById('cfg_tables_grid');
   const btn = document.getElementById('btnTestTables');
   if (btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
 
-  const sb = getSupabase();
+  let sb = targetSb;
   if (!sb) {
-    if (container) container.innerHTML = '<div style="grid-column:1/-1; color:#ef4444; font-size:0.8rem;">Supabase client not initialized. Check URL and Key.</div>';
+    const urlInp = document.getElementById('cfg_sb_url')?.value?.trim();
+    const keyInp = document.getElementById('cfg_sb_key')?.value?.trim();
+    if (urlInp && keyInp) {
+      try {
+        const fullUrl = urlInp.startsWith('http') ? urlInp : 'https://' + urlInp;
+        sb = createClient(fullUrl, keyInp);
+      } catch (_) {
+        sb = getSupabase();
+      }
+    } else {
+      sb = getSupabase();
+    }
+  }
+
+  if (!sb) {
+    if (container) container.innerHTML = '<div style="grid-column:1/-1; color:#ef4444; font-size:0.8rem; padding:12px; background:#fef2f2; border-radius:8px;">Supabase client not initialized. Check URL and Key.</div>';
     if (btn) btn.innerHTML = '<i class="fas fa-sync-alt"></i> Verify Tables';
     return;
   }
@@ -724,14 +756,213 @@ window.seedSupabaseDemoData = async function() {
   }
 };
 
-window.saveSupabaseConfigModal = function() {
-  const url = document.getElementById('cfg_sb_url')?.value?.trim() || '';
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+}
+
+window.onSupabaseProjectIdInput = function(val) {
+  const cleanId = (val || '').trim().replace(/^https?:\/\//i, '').split('.')[0];
+  const urlInp = document.getElementById('cfg_sb_url');
+  if (cleanId && urlInp) {
+    urlInp.value = `https://${cleanId}.supabase.co`;
+  }
+  const btnSql = document.getElementById('cfg_btn_open_sql');
+  if (btnSql && cleanId) {
+    btnSql.href = `https://supabase.com/dashboard/project/${cleanId}/sql/new`;
+  }
+};
+
+window.onSupabaseUrlInput = function(val) {
+  const match = (val || '').trim().match(/^https?:\/\/([^.]+)\.supabase\.co/i);
+  const projInp = document.getElementById('cfg_sb_project_id');
+  const cleanId = match && match[1] ? match[1] : '';
+  if (cleanId && projInp) {
+    projInp.value = cleanId;
+  } else if (!val && projInp) {
+    projInp.value = '';
+  }
+  const btnSql = document.getElementById('cfg_btn_open_sql');
+  if (btnSql && cleanId) {
+    btnSql.href = `https://supabase.com/dashboard/project/${cleanId}/sql/new`;
+  }
+};
+
+window.saveSupabaseConfigModal = async function() {
+  const btn = document.getElementById('btnConnectSupabase');
+  const feedbackEl = document.getElementById('cfg_conn_feedback');
+  let url = document.getElementById('cfg_sb_url')?.value?.trim() || '';
   const key = document.getElementById('cfg_sb_key')?.value?.trim() || '';
+  let projId = document.getElementById('cfg_sb_project_id')?.value?.trim() || '';
+
+  if (!url && projId) {
+    url = `https://${projId}.supabase.co`;
+  }
+  if (url && !projId) {
+    const match = url.match(/^https?:\/\/([^.]+)\.supabase\.co/i);
+    projId = match ? match[1] : url.replace(/^https?:\/\//i, '').split('.')[0];
+  }
+
   if (!url || !key) {
-    alert("Please enter both Supabase URL and Anon Key.");
+    if (feedbackEl) {
+      feedbackEl.style.display = 'block';
+      feedbackEl.innerHTML = `
+        <div style="background:#fee2e2; border:1px solid #fca5a5; color:#991b1b; padding:10px 14px; border-radius:8px; font-size:0.8rem; font-weight:600; display:flex; align-items:center; gap:8px;">
+          <i class="fas fa-exclamation-circle"></i>
+          <span>Please enter your Supabase Project ID or URL and Publishable (anon) API Key.</span>
+        </div>`;
+    } else {
+      alert("Please enter your Project ID / URL and Publishable (anon) API Key.");
+    }
     return;
   }
-  saveSupabaseCredentials(url, key);
+
+  if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    url = 'https://' + url;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connecting...';
+  }
+
+  if (feedbackEl) {
+    feedbackEl.style.display = 'block';
+    feedbackEl.innerHTML = `
+      <div style="background:#f0f9ff; border:1px solid #bae6fd; color:#0369a1; padding:10px 14px; border-radius:8px; font-size:0.8rem; font-weight:600; display:flex; align-items:center; gap:8px;">
+        <i class="fas fa-spinner fa-spin"></i>
+        <span>Connecting to <strong>${escapeHtml(url)}</strong> and verifying credentials...</span>
+      </div>`;
+  }
+
+  try {
+    const testSb = createClient(url, key);
+    let connectOk = true;
+    let authError = null;
+
+    try {
+      const { data, error, status } = await testSb.from('products').select('*', { count: 'exact', head: true });
+      if (error) {
+        if (status === 401 || (error.message && (error.message.includes('JWT') || error.message.includes('apikey') || error.message.includes('invalid') || error.message.includes('Unauthorized')))) {
+          connectOk = false;
+          authError = error.message || '401 Unauthorized / Invalid API Key';
+        }
+      }
+    } catch (testErr) {
+      if (testErr.message && (testErr.message.includes('Failed to fetch') || testErr.message.includes('NetworkError'))) {
+        connectOk = false;
+        authError = `Cannot reach server at "${url}". Check the project URL.`;
+      }
+    }
+
+    if (!connectOk) {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check"></i> Connect Database';
+      }
+      if (feedbackEl) {
+        feedbackEl.style.display = 'block';
+        feedbackEl.innerHTML = `
+          <div style="background:#fee2e2; border:1.5px solid #f87171; color:#991b1b; padding:12px 14px; border-radius:8px; font-size:0.82rem; font-weight:600;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+              <i class="fas fa-times-circle" style="font-size:1rem; color:#dc2626;"></i>
+              <strong style="color:#b91c1c;">Connection Failed</strong>
+            </div>
+            <div style="color:#7f1d1d; font-size:0.78rem; font-weight:500;">${escapeHtml(authError || 'Invalid credentials or host unreachable.')}</div>
+            <div style="margin-top:6px; font-size:0.74rem; color:#991b1b; font-weight:400;">
+              Ensure you copied the <strong>anon / public</strong> key (starts with <code>sb_publishable_</code> or <code>eyJ...</code>) from <em>Supabase Dashboard → Project Settings → API</em>.
+            </div>
+          </div>`;
+      }
+      return;
+    }
+
+    // Success! Save credentials to localStorage and reinitialize active Supabase client
+    localStorage.setItem('SP_SUPABASE_URL', url);
+    localStorage.setItem('SP_SUPABASE_ANON_KEY', key);
+    localStorage.setItem('SP_SUPABASE_PROJECT_ID', projId);
+
+    reinitializeSupabase(url, key);
+
+    // Update SQL editor link
+    const btnSql = document.getElementById('cfg_btn_open_sql');
+    if (btnSql && projId) {
+      btnSql.href = `https://supabase.com/dashboard/project/${projId}/sql/new`;
+    }
+
+    // Update top status badge
+    const statusBadge = document.getElementById('cfg_live_status_badge');
+    if (statusBadge) {
+      statusBadge.style.background = '#dcfce7';
+      statusBadge.style.color = '#15803d';
+      statusBadge.innerHTML = `<span style="width:7px; height:7px; border-radius:50%; background:#22c55e;"></span> Connected: ${escapeHtml(projId)}`;
+    }
+
+    if (btn) {
+      btn.disabled = false;
+      btn.style.background = '#10b981';
+      btn.innerHTML = '<i class="fas fa-check-circle"></i> Connected!';
+      setTimeout(() => {
+        if (btn) {
+          btn.style.background = '#3b82f6';
+          btn.innerHTML = '<i class="fas fa-check"></i> Connect Database';
+        }
+      }, 3000);
+    }
+
+    if (feedbackEl) {
+      feedbackEl.style.display = 'block';
+      feedbackEl.innerHTML = `
+        <div style="background:#f0fdf4; border:1.5px solid #86efac; color:#15803d; padding:12px 14px; border-radius:8px; font-size:0.82rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <i class="fas fa-check-circle" style="font-size:1.05rem; color:#16a34a;"></i>
+              <strong style="color:#15803d;">Connected to Supabase Project: ${escapeHtml(projId)}</strong>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" onclick="window.location.reload()" style="font-size:0.75rem; padding:4px 10px; background:#16a34a; border:none; font-weight:700;">
+              <i class="fas fa-sync-alt"></i> Refresh App
+            </button>
+          </div>
+          <div style="color:#166534; font-size:0.75rem; margin-top:4px;">
+            Active database switched successfully! Testing all 18 tables below...
+          </div>
+        </div>`;
+    }
+
+    // Run table verification with new client
+    await window.testSupabaseTables(testSb);
+
+    // Refresh application data in background
+    try {
+      if (typeof window.loadDashboardData === 'function') window.loadDashboardData();
+      if (typeof window.loadProductsData === 'function') window.loadProductsData();
+      if (typeof window.loadInventoryData === 'function') window.loadInventoryData();
+      if (typeof window.loadWarehouseInfoData === 'function') window.loadWarehouseInfoData();
+      if (typeof window.loadCustomerData === 'function') window.loadCustomerData();
+      if (typeof window.loadSupplierData === 'function') window.loadSupplierData();
+    } catch (_) {}
+
+  } catch (outerErr) {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-check"></i> Connect Database';
+    }
+    if (feedbackEl) {
+      feedbackEl.style.display = 'block';
+      feedbackEl.innerHTML = `
+        <div style="background:#fee2e2; border:1px solid #fca5a5; color:#991b1b; padding:10px 14px; border-radius:8px; font-size:0.8rem; font-weight:600;">
+          Error connecting: ${escapeHtml(outerErr.message || outerErr)}
+        </div>`;
+    }
+  }
+};
+
+window.resetSupabaseConfigModal = function() {
+  if (confirm("Reset connection to default master database?")) {
+    localStorage.removeItem('SP_SUPABASE_URL');
+    localStorage.removeItem('SP_SUPABASE_ANON_KEY');
+    localStorage.removeItem('SP_SUPABASE_PROJECT_ID');
+    window.location.reload();
+  }
 };
 
 // Check auth state on load

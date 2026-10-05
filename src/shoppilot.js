@@ -7813,12 +7813,8 @@ window.renderWarehouseInfoView = function(d) {
     const warehouses = d.warehouses || [];
     const grandTotalVal = d.grandTotalValue !== undefined ? d.grandTotalValue : warehouses.reduce((sum, w) => sum + (w.totalValue || 0), 0);
     const grandTotalCtn = d.grandTotalCtn !== undefined ? d.grandTotalCtn : warehouses.reduce((sum, w) => sum + (w.totalCtn || 0), 0);
-    const totalSkus = d.totalUniqueSkus || 18;
-    const categoryBreakdown = d.categoryBreakdown || [
-        { name: 'Sesa', percentage: 85, value: 87687620, color: '#6366f1' },
-        { name: 'Olive Oil', percentage: 7, value: 7164963, color: '#06b6d4' },
-        { name: 'Vasmol', percentage: 8, value: 8579124, color: '#3b82f6' }
-    ];
+    const totalSkus = d.totalUniqueSkus !== undefined ? d.totalUniqueSkus : 0;
+    const categoryBreakdown = d.categoryBreakdown !== undefined ? d.categoryBreakdown : [];
 
     function formatCompactTaka(val) {
         const num = parseFloat(val) || 0;
@@ -7852,10 +7848,11 @@ window.renderWarehouseInfoView = function(d) {
                             ৳ ${formatBD(grandTotalVal)}
                         </div>
                         <div class="wh-summary-words" style="font-size: 0.82rem; font-weight: 700; line-height: 1.35; word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">
-                            Stk Amt: ${numberToWordsCroreLakh(grandTotalVal)}
+                            Stk Amt: ${grandTotalVal > 0 ? numberToWordsCroreLakh(grandTotalVal) : 'Zero Taka'}
                         </div>
                     </div>
 
+                    ${categoryBreakdown.length > 0 ? `
                     <div class="wh-summary-breakdown-row">
                         <div class="wh-summary-donut-wrap">
                             ${generateMiniDonutSvg(categoryBreakdown, 76, 14)}
@@ -7875,6 +7872,11 @@ window.renderWarehouseInfoView = function(d) {
                             `).join('')}
                         </div>
                     </div>
+                    ` : `
+                    <div style="padding: 18px 0; color: #94a3b8; font-size: 0.82rem; font-weight: 600; text-align: center; border-radius: 8px; background: rgba(148, 163, 184, 0.06); margin-bottom: 12px;">
+                        <i class="fas fa-box-open" style="margin-right: 6px; font-size: 1rem;"></i> No stock stored in warehouses
+                    </div>
+                    `}
                 </div>
 
                 <div class="wh-summary-footer" style="border-top: 1px solid var(--border-color, #f1f5f9); padding-top: 12px; margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
@@ -7905,10 +7907,11 @@ window.renderWarehouseInfoView = function(d) {
                                 ৳ ${formatBD(w.totalValue)}
                             </div>
                             <div class="wh-single-words" style="font-size: 0.72rem; font-weight: 700; line-height: 1.35; word-wrap: break-word; overflow-wrap: break-word; white-space: normal;">
-                                Stk Amt: ${numberToWordsCroreLakh(w.totalValue)}
+                                Stk Amt: ${w.totalValue > 0 ? numberToWordsCroreLakh(w.totalValue) : 'Zero Taka'}
                             </div>
                         </div>
 
+                        ${categories.length > 0 ? `
                         <div class="wh-single-card-catbox">
                             <div style="width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
                                 ${generateMiniDonutSvg(categories, 40, 6)}
@@ -7928,6 +7931,11 @@ window.renderWarehouseInfoView = function(d) {
                                 `).join('')}
                             </div>
                         </div>
+                        ` : `
+                        <div style="padding: 10px 0; color: #94a3b8; font-size: 0.72rem; font-weight: 600; text-align: center;">
+                            No stock in warehouse
+                        </div>
+                        `}
                     </div>
                 </div>
 
@@ -8084,6 +8092,7 @@ function renderWhValueSharePieChart(warehouses) {
             if (!meta || !meta.data) return;
 
             const total = dataVals.reduce((a, b) => a + b, 0);
+            if (!meta || !meta.data || total <= 0) return;
             const chartWidth = chart.width;
             const isNarrow = chartWidth < 480;
             const isVeryNarrow = chartWidth < 360;

@@ -401,21 +401,32 @@ export const BackendService = {
     const table = TABLE_MAP[sheetName] || sheetName.toLowerCase();
     const sb = getSupabase();
     let rows = [];
+    let isLiveSuccess = false;
+
     if (this.isLiveSupabase() && sb) {
       try {
         const { data, error } = await sb.from(table).select('*');
         if (error) throw error;
         rows = (data || []).map(normalizeRow);
+        isLiveSuccess = true;
       } catch (e) {
         console.warn(`Supabase query error on ${table}:`, e.message);
       }
     }
-    if (!rows || rows.length === 0) {
+
+    if (isLiveSuccess) {
+      // Live Supabase is active: only inject defaults if core config tables (settings or users) are empty
+      if (rows.length === 0) {
+        if (table === 'settings' || table === 'settings_customer_types' || table === 'users') {
+          rows = (demoStore[table] || []).map(normalizeRow);
+        }
+      }
+    } else {
+      // Offline / unconfigured demo mode: fall back to local in-memory demoStore
       if (table === 'settings_customer_types') {
         const localList = getLocalCustomerTypesList();
         rows = (localList && localList.length > 0 ? localList : (demoStore[table] || [])).map(normalizeRow);
       } else {
-        // Fallback to local demo store
         rows = (demoStore[table] || []).map(normalizeRow);
       }
     }
@@ -3190,124 +3201,169 @@ export const BackendService = {
     const categories = await this.getData('Categories');
     const whStock = await this.getData('Warehouse_Stock');
 
-    // Benchmark base data from target dashboard (100% matched to screenshot)
-    const benchmarkData = {
-      grandTotalValue: 95147349,
-      grandTotalCtn: 4989,
-      totalUniqueSkus: 17,
-      categories: ['Sesa', 'Olive Oil', 'Vasmol'],
-      categoryBreakdown: [
-        { name: 'Sesa', percentage: 91, ctn: 4544, value: 86297137, color: '#6366f1' },
-        { name: 'Olive Oil', percentage: 8, ctn: 256, value: 7164963, color: '#06b6d4' },
-        { name: 'Vasmol', percentage: 2, ctn: 189, value: 1685249, color: '#38bdf8' }
-      ],
-      warehouses: [
-        {
-          id: 'W001',
-          name: 'MouloviBazar',
-          badgeColor: '#3b82f6',
-          lightColor: '#93c5fd',
-          totalValue: 5075973,
-          totalCtn: 234,
-          skuCount: 6,
-          sharePercent: 5,
-          shareColor: '#93c5fd',
-          categories: [
-            { name: 'Sesa', percentage: 56, ctn: 160, value: 2835513, color: '#6366f1' },
-            { name: 'Olive Oil', percentage: 43, ctn: 65, value: 2200958, color: '#06b6d4' },
-            { name: 'Vasmol', percentage: 1, ctn: 9, value: 39502, color: '#38bdf8' }
-          ],
-          stockUnitsByCategory: {
-            'Sesa': 6180,
-            'Olive Oil': 4820,
-            'Vasmol': 310
-          },
-          stockValueByCategory: {
-            'Sesa': 2835513,
-            'Olive Oil': 2200958,
-            'Vasmol': 39502
-          }
-        },
-        {
-          id: 'W002',
-          name: 'Begumganj 2',
-          badgeColor: '#10b981',
-          lightColor: '#86efac',
-          totalValue: 45800960,
-          totalCtn: 2239,
-          skuCount: 11,
-          sharePercent: 48,
-          shareColor: '#86efac',
-          categories: [
-            { name: 'Sesa', percentage: 89, ctn: 2048, value: 40836955, color: '#6366f1' },
-            { name: 'Olive Oil', percentage: 11, ctn: 191, value: 4964005, color: '#06b6d4' }
-          ],
-          stockUnitsByCategory: {
-            'Sesa': 182450,
-            'Olive Oil': 10240,
-            'Vasmol': 0
-          },
-          stockValueByCategory: {
-            'Sesa': 40836955,
-            'Olive Oil': 4964005,
-            'Vasmol': 0
-          }
-        },
-        {
-          id: 'W003',
-          name: 'Begumganj 3',
-          badgeColor: '#f97316',
-          lightColor: '#fdba74',
-          totalValue: 3012541,
-          totalCtn: 158,
-          skuCount: 3,
-          sharePercent: 3,
-          shareColor: '#fdba74',
-          categories: [
-            { name: 'Sesa', percentage: 100, ctn: 158, value: 3012541, color: '#6366f1' }
-          ],
-          stockUnitsByCategory: {
-            'Sesa': 7420,
-            'Olive Oil': 0,
-            'Vasmol': 0
-          },
-          stockValueByCategory: {
-            'Sesa': 3012541,
-            'Olive Oil': 0,
-            'Vasmol': 0
-          }
-        },
-        {
-          id: 'W004',
-          name: 'Armanitola',
-          badgeColor: '#a855f7',
-          lightColor: '#d8b4fe',
-          totalValue: 41257875,
-          totalCtn: 2358,
-          skuCount: 4,
-          sharePercent: 43,
-          shareColor: '#d8b4fe',
-          categories: [
-            { name: 'Sesa', percentage: 96, ctn: 2178, value: 39612128, color: '#6366f1' },
-            { name: 'Vasmol', percentage: 4, ctn: 180, value: 1645747, color: '#38bdf8' }
-          ],
-          stockUnitsByCategory: {
-            'Sesa': 176800,
-            'Olive Oil': 0,
-            'Vasmol': 14200
-          },
-          stockValueByCategory: {
-            'Sesa': 39612128,
-            'Olive Oil': 0,
-            'Vasmol': 1645747
-          }
+    const ledger = await this.getData('Inventory_Ledger');
+
+    // Build category map
+    const catMap = {};
+    (categories || []).forEach(c => {
+      const id = String(c.Category_ID || c.category_id || '').trim();
+      catMap[id] = c.Category_Name || c.category_name || id;
+    });
+
+    // Build product map (cost price, upc, category)
+    const prodMap = {};
+    (products || []).forEach(p => {
+      const id = String(p.Product_ID || p.product_id || '').trim();
+      const catId = String(p.Category_ID || p.category_id || '').trim();
+      const catName = catMap[catId] || p.Category_Name || p.category_name || 'General';
+      const costPrice = parseFloat(p.Cost_Price || p.cost_price || p.Unit_Price || p.unit_price) || 0;
+      const upc = Math.max(1, parseInt(p.UPC || p.upc) || 1);
+      prodMap[id] = {
+        id,
+        name: p.Product_Name || p.product_name || id,
+        catId,
+        catName,
+        costPrice,
+        upc,
+        stock: parseFloat(p.Stock !== undefined ? p.Stock : p.stock) || 0
+      };
+    });
+
+    // Build warehouse stock map: `${pId}|${wId}` -> quantity
+    const wsMap = {};
+    (whStock || []).forEach(ws => {
+      const pId = String(ws.Product_ID || ws.product_id || '').trim();
+      const wId = String(ws.Warehouse_ID || ws.warehouse_id || '').trim();
+      const stk = parseFloat(ws.Stock !== undefined ? ws.Stock : ws.stock) || 0;
+      if (pId && wId) {
+        wsMap[`${pId}|${wId}`] = (wsMap[`${pId}|${wId}`] || 0) + stk;
+      }
+    });
+
+    // Also factor in Inventory_Ledger net in/out
+    (ledger || []).forEach(l => {
+      const pId = String(l.Product_ID || l.product_id || '').trim();
+      const wId = String(l.Warehouse_ID || l.warehouse_id || '').trim();
+      const type = String(l.Type || l.type || '').trim().toUpperCase();
+      const qty = parseFloat(l.Quantity || l.quantity) || 0;
+      if (pId && wId) {
+        const key = `${pId}|${wId}`;
+        if (wsMap[key] === undefined) wsMap[key] = 0;
+        if (type === 'IN') wsMap[key] += qty;
+        else if (type === 'OUT') wsMap[key] -= qty;
+      }
+    });
+
+    const colors = ['#3b82f6', '#10b981', '#f97316', '#a855f7', '#06b6d4', '#ec4899', '#eab308'];
+    const lightColors = ['#93c5fd', '#86efac', '#fdba74', '#d8b4fe', '#67e8f9', '#f472b6', '#fde047'];
+
+    let grandTotalValue = 0;
+    let grandTotalCtn = 0;
+    const allUniqueSkus = new Set();
+    const catTotals = {};
+
+    const warehouseList = (warehouses || []).map((w, idx) => {
+      const wId = String(w.Warehouse_ID || w.warehouse_id || '').trim();
+      const wName = w.Warehouse_Name || w.warehouse_name || wId;
+      const bColor = colors[idx % colors.length];
+      const lColor = lightColors[idx % lightColors.length];
+
+      let whTotalValue = 0;
+      let whTotalCtn = 0;
+      const whSkus = new Set();
+      const whCatUnits = {};
+      const whCatValue = {};
+      const whCatCtn = {};
+
+      Object.keys(prodMap).forEach(pId => {
+        const p = prodMap[pId];
+        let qty = wsMap[`${pId}|${wId}`];
+        if (qty === undefined && Object.keys(wsMap).length === 0 && (warehouses || []).length === 1) {
+          qty = p.stock;
         }
-      ]
-    };
+        qty = Math.max(0, qty || 0);
+
+        if (qty > 0) {
+          const val = qty * p.costPrice;
+          const ctn = Math.floor(qty / p.upc);
+          whTotalValue += val;
+          whTotalCtn += ctn;
+          whSkus.add(pId);
+          allUniqueSkus.add(pId);
+
+          const cName = p.catName;
+          whCatUnits[cName] = (whCatUnits[cName] || 0) + qty;
+          whCatValue[cName] = (whCatValue[cName] || 0) + val;
+          whCatCtn[cName] = (whCatCtn[cName] || 0) + ctn;
+
+          if (!catTotals[cName]) catTotals[cName] = { ctn: 0, value: 0 };
+          catTotals[cName].ctn += ctn;
+          catTotals[cName].value += val;
+        }
+      });
+
+      grandTotalValue += whTotalValue;
+      grandTotalCtn += whTotalCtn;
+
+      // Warehouse categories breakdown
+      const whCatList = Object.keys(whCatValue).map((cName, cIdx) => {
+        const cVal = whCatValue[cName] || 0;
+        const pct = whTotalValue > 0 ? Math.round((cVal / whTotalValue) * 100) : 0;
+        return {
+          name: cName,
+          percentage: pct,
+          ctn: whCatCtn[cName] || 0,
+          value: Math.round(cVal),
+          color: colors[cIdx % colors.length]
+        };
+      });
+
+      return {
+        id: wId,
+        name: wName,
+        badgeColor: bColor,
+        lightColor: lColor,
+        totalValue: Math.round(whTotalValue),
+        totalCtn: whTotalCtn,
+        skuCount: whSkus.size,
+        sharePercent: 0,
+        shareColor: lColor,
+        categories: whCatList,
+        stockUnitsByCategory: whCatUnits,
+        stockValueByCategory: whCatValue
+      };
+    });
+
+    // Compute share percentages
+    warehouseList.forEach(w => {
+      w.sharePercent = grandTotalValue > 0 ? Math.round((w.totalValue / grandTotalValue) * 100) : 0;
+    });
+
+    // Global category breakdown
+    const categoryBreakdown = Object.keys(catTotals).map((cName, cIdx) => {
+      const item = catTotals[cName];
+      const pct = grandTotalValue > 0 ? Math.round((item.value / grandTotalValue) * 100) : 0;
+      return {
+        name: cName,
+        percentage: pct,
+        ctn: item.ctn,
+        value: Math.round(item.value),
+        color: colors[cIdx % colors.length]
+      };
+    });
+
+    const categoriesList = Object.keys(catTotals);
 
     return {
       success: true,
-      data: benchmarkData
+      data: {
+        grandTotalValue: Math.round(grandTotalValue),
+        grandTotalCtn: grandTotalCtn,
+        totalUniqueSkus: allUniqueSkus.size,
+        categories: categoriesList,
+        categoryBreakdown,
+        warehouses: warehouseList
+      }
     };
   },
 
